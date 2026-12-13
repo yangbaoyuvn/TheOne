@@ -1,0 +1,9 @@
+{
+  "name": "northline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node src/check.js"
+  }
+}
