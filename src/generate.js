@@ -1,4 +1,4 @@
-import { AUDIENCES, findById } from "./catalog.js";
+import { AUDIENCES, findById, purposeGroupById } from "./catalog.js";
 import { formatDelta, formatValue } from "./format.js";
 import { comparisonPhrase, materialize, metricDef, orderedMetricIds, purposeOf, questionText } from "./model.js";
 import { daysAgoLabel, periodMeta } from "./period.js";
@@ -265,6 +265,7 @@ export function buildModel(answers, options = {}) {
     organization: (brief.organization || "").trim(),
     audienceLabel: audience?.label || "The team",
     purposeLabel: purpose.label,
+    purposeGroup: purposeGroupById(purpose.group)?.label || "",
     purposeHint: purpose.hint,
     periodLabel: period.label,
     periodNoun: period.noun,

@@ -171,6 +171,7 @@ h1, h2, p { margin: 0; }
 
 .group { display: flex; flex-direction: column; gap: 10px; }
 .group h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.group.category h2 { font-size: 18px; letter-spacing: -0.02em; text-transform: none; color: var(--ink); font-weight: 600; }
 .help { color: var(--muted); font-size: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field span, .mini-label { font-size: 13px; color: var(--muted); }

@@ -47,6 +47,7 @@ export function renderDashboard(state) {
       </div>
       <div class="mast-side">
         <p class="period">${esc(model.periodLabel)}</p>
+        <p class="meta">${esc(model.purposeGroup)}</p>
         <p class="meta">${esc(model.audienceLabel)} · ${esc(model.comparisonLabel)}</p>
         <p class="asof">As of ${esc(model.asOf)}</p>
         <div class="tools">

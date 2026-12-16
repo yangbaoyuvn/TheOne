@@ -8,9 +8,33 @@ function kpi(partial) {
   return { vol: 0.16, swing: 0.14, ...partial };
 }
 
+export const PURPOSE_GROUPS = [
+  {
+    id: "company",
+    label: "Company",
+    note: "Whether the business is on plan, and whether the cash can support it.",
+  },
+  {
+    id: "revenue",
+    label: "Revenue",
+    note: "New business, the demand that creates it, and the accounts you already have.",
+  },
+  {
+    id: "work",
+    label: "Work",
+    note: "The product, the daily work, committed projects, stores, and the supply network.",
+  },
+  {
+    id: "world",
+    label: "People and world",
+    note: "The team that has to do the work, and what is happening beyond the company’s own books.",
+  },
+];
+
 export const PURPOSES = [
   {
     id: "executive",
+    group: "company",
     label: "Executive overview",
     hint: "Whether the company is on plan, and where attention should go.",
     layout: "executive",
@@ -55,6 +79,7 @@ export const PURPOSES = [
   },
   {
     id: "sales",
+    group: "revenue",
     label: "Sales performance",
     hint: "Whether the team will hit the number, and which part of the pipe is moving.",
     layout: "analytical",
@@ -107,6 +132,7 @@ export const PURPOSES = [
   },
   {
     id: "product",
+    group: "work",
     label: "Product analytics",
     hint: "Whether people reach value, stay, and use what you shipped.",
     layout: "analytical",
@@ -158,6 +184,7 @@ export const PURPOSES = [
   },
   {
     id: "operations",
+    group: "work",
     label: "Operations",
     hint: "Whether work is moving, promises are kept, and the queue is under control.",
     layout: "operational",
@@ -203,6 +230,7 @@ export const PURPOSES = [
   },
   {
     id: "finance",
+    group: "company",
     label: "Finance",
     hint: "Revenue, spend, margin, and how long the cash lasts.",
     layout: "executive",
@@ -247,6 +275,7 @@ export const PURPOSES = [
   },
   {
     id: "marketing",
+    group: "revenue",
     label: "Marketing",
     hint: "What the team sourced, what it cost, and what converted.",
     layout: "narrative",
@@ -298,6 +327,7 @@ export const PURPOSES = [
   },
   {
     id: "project",
+    group: "work",
     label: "Project delivery",
     hint: "Which work is on track, what is blocked, and how the budget is holding.",
     layout: "operational",
@@ -342,6 +372,7 @@ export const PURPOSES = [
   },
   {
     id: "team",
+    group: "world",
     label: "Team and hiring",
     hint: "Headcount, hiring pace, and whether people are staying.",
     layout: "executive",
@@ -382,6 +413,205 @@ export const PURPOSES = [
       { label: "Offer cycle", daysAgo: 10 },
       { label: "Engagement survey", daysAgo: 5 },
       { label: "This review", daysAgo: 0 },
+    ],
+  },
+  {
+    id: "briefing",
+    group: "world",
+    label: "News and market briefing",
+    hint: "What moved, what it means, and what to watch next.",
+    layout: "narrative",
+    theme: "midnight",
+    audience: "executives",
+    titles: ["Morning briefing", "Market note", "news desk"],
+    questions: [
+      { id: "move", text: "What moved enough to matter?", fit: LEAD },
+      { id: "attention", text: "Which stories are drawing attention?", fit: E },
+      { id: "watch", text: "What should we watch before the next decision?", fit: ["executives", "board", "leads", "self"] },
+      { id: "coverage", text: "Is the brief covering the desks that moved?", fit: FLOOR.concat(["executives"]) },
+    ],
+    kpis: [
+      kpi({ id: "index", name: "Market index", hint: "A composite of the markets in this brief", unit: "number", agg: "last", higher: true, base: 4120, vol: 0.04, swing: 0.06, fit: E }),
+      kpi({ id: "reach", name: "Reach", hint: "Readers of the brief in the period", unit: "number", agg: "sum", higher: true, base: 186000, fit: E }),
+      kpi({ id: "read", name: "Read through", hint: "Opens that finish the brief", unit: "percent", agg: "last", higher: true, base: 61, vol: 0.08, swing: 0.1, fit: FLOOR.concat(["executives"]) }),
+      kpi({ id: "stories", name: "Stories", hint: "Items filed in the period", unit: "number", agg: "sum", higher: true, base: 24, vol: 0.2, swing: 0.25, fit: FLOOR }),
+      kpi({ id: "voice", name: "Share of voice", hint: "Our coverage against the field", unit: "percent", agg: "last", higher: true, base: 18.4, vol: 0.1, swing: 0.14, fit: LEAD.concat(["team"]) }),
+      kpi({ id: "watches", name: "Open watches", hint: "Items flagged for the next decision", unit: "number", agg: "last", higher: false, base: 6, vol: 0.3, swing: 0.4, fit: ["executives", "leads", "self"] }),
+    ],
+    breakdowns: [
+      { id: "desk", title: "Reach by desk", of: "reach", items: ["Markets", "Companies", "Policy", "Technology"] },
+      { id: "region", title: "Reach by region", of: "reach", items: ["North America", "Europe", "Asia Pacific", "Rest of world"] },
+    ],
+    funnel: [
+      { name: "Seen", weight: 1000 },
+      { name: "Opened", weight: 640 },
+      { name: "Read through", weight: 390 },
+      { name: "Saved", weight: 120 },
+    ],
+    table: {
+      title: "The brief",
+      columns: [
+        { key: "name", label: "Topic", kind: "text" },
+        { key: "stories", label: "Stories", kind: "number" },
+        { key: "reach", label: "Reach", kind: "number" },
+        { key: "change", label: "Move", kind: "percent" },
+        { key: "status", label: "Status", kind: "status" },
+      ],
+      rows: ["Rates", "Energy", "Technology", "Trade", "Labor", "Housing"],
+    },
+    timeline: [
+      { label: "Wire opened", daysAgo: 1 },
+      { label: "Desk meeting", daysAgo: 1 },
+      { label: "Brief locked", daysAgo: 0 },
+      { label: "This briefing", daysAgo: 0 },
+    ],
+  },
+  {
+    id: "success",
+    group: "revenue",
+    label: "Customer success",
+    hint: "Whether accounts are healthy, renewing, and expanding.",
+    layout: "analytical",
+    theme: "harbor",
+    audience: "leads",
+    titles: ["Account review", "Renewal desk", "customer briefing"],
+    questions: [
+      { id: "health", text: "Which accounts are unhealthy?", fit: FLOOR.concat(["executives"]) },
+      { id: "renew", text: "Are renewals coming in on time?", fit: E },
+      { id: "expand", text: "Where is expansion coming from?", fit: LEAD.concat(["team"]) },
+      { id: "onboard", text: "How long until a new account reaches value?", fit: FLOOR },
+    ],
+    kpis: [
+      kpi({ id: "grr", name: "Gross retention", hint: "Revenue kept, before expansion", unit: "percent", agg: "last", higher: true, base: 91.4, vol: 0.04, swing: 0.05, fit: E }),
+      kpi({ id: "health", name: "Healthy accounts", hint: "Accounts above the health line", unit: "percent", agg: "last", higher: true, base: 74, vol: 0.06, swing: 0.08, fit: E }),
+      kpi({ id: "renewal", name: "Renewal rate", hint: "Due renewals that closed", unit: "percent", agg: "last", higher: true, base: 88, vol: 0.06, swing: 0.08, fit: LEAD.concat(["team"]) }),
+      kpi({ id: "expansion", name: "Expansion", hint: "Added revenue from current accounts", unit: "currency", agg: "sum", higher: true, base: 420000, fit: MONEY.concat(["team"]) }),
+      kpi({ id: "onboard", name: "Time to value", hint: "Median days for a new account", unit: "days", agg: "last", higher: false, base: 21, vol: 0.12, swing: 0.16, fit: FLOOR }),
+      kpi({ id: "risk", name: "At-risk accounts", hint: "Accounts below the health line", unit: "number", agg: "last", higher: false, base: 18, vol: 0.2, swing: 0.25, fit: FLOOR.concat(["executives"]) }),
+    ],
+    breakdowns: [
+      { id: "segment", title: "Expansion by segment", of: "expansion", items: ["Enterprise", "Mid-market", "Commercial", "Partners"] },
+      { id: "healthmix", title: "Accounts by health", of: "health", items: ["Healthy", "Watch", "At risk", "Churned"] },
+    ],
+    funnel: [
+      { name: "Accounts", weight: 1000 },
+      { name: "Healthy", weight: 740 },
+      { name: "Renewal due", weight: 310 },
+      { name: "Renewed", weight: 270 },
+      { name: "Expanded", weight: 90 },
+    ],
+    table: {
+      title: "Segments",
+      columns: [
+        { key: "name", label: "Segment", kind: "text" },
+        { key: "accounts", label: "Accounts", kind: "number" },
+        { key: "health", label: "Healthy", kind: "percent" },
+        { key: "renewal", label: "Renewal", kind: "percent" },
+        { key: "status", label: "Status", kind: "status" },
+      ],
+      rows: ["Enterprise", "Mid-market", "Commercial", "Partners", "Self-serve", "Public sector"],
+    },
+    timeline: [
+      { label: "Health model refreshed", daysAgo: 16 },
+      { label: "Renewal forecast", daysAgo: 8 },
+      { label: "At-risk review", daysAgo: 3 },
+      { label: "This review", daysAgo: 0 },
+    ],
+  },
+  {
+    id: "retail",
+    group: "work",
+    label: "Retail",
+    hint: "Whether stores are selling, stocking, and turning visits into purchases.",
+    layout: "operational",
+    theme: "ember",
+    audience: "leads",
+    titles: ["Store review", "Trading desk", "retail briefing"],
+    questions: [
+      { id: "sales", text: "Are sales on pace for the period?", fit: E },
+      { id: "convert", text: "Are visits turning into purchases?", fit: FLOOR.concat(["executives"]) },
+      { id: "stock", text: "Where are we out of stock?", fit: FLOOR },
+      { id: "basket", text: "Is the basket holding as traffic changes?", fit: ["leads", "team", "executives", "self"] },
+    ],
+    kpis: [
+      kpi({ id: "sales", name: "Sales", hint: "Sold in the period", unit: "currency", agg: "sum", higher: true, base: 3120000, fit: E }),
+      kpi({ id: "conversion", name: "Conversion", hint: "Visits that become a purchase", unit: "percent", agg: "last", higher: true, base: 3.6, vol: 0.1, swing: 0.14, fit: E }),
+      kpi({ id: "basket", name: "Average basket", hint: "Mean purchase value", unit: "currency", agg: "last", higher: true, base: 64, swing: 0.1, fit: FLOOR.concat(["executives"]) }),
+      kpi({ id: "traffic", name: "Visits", hint: "Store and site visits in the period", unit: "number", agg: "sum", higher: true, base: 480000, fit: FLOOR.concat(["executives"]) }),
+      kpi({ id: "units", name: "Units sold", hint: "Items sold in the period", unit: "number", agg: "sum", higher: true, base: 86000, fit: FLOOR }),
+      kpi({ id: "stockouts", name: "Stockouts", hint: "Items unavailable at a store", unit: "number", agg: "last", higher: false, base: 42, vol: 0.25, swing: 0.3, fit: FLOOR.concat(["executives"]) }),
+    ],
+    breakdowns: [
+      { id: "channel", title: "Sales by channel", of: "sales", items: ["Stores", "Site", "App", "Marketplace"] },
+      { id: "category", title: "Sales by category", of: "sales", items: ["Apparel", "Home", "Grocery", "Seasonal"] },
+    ],
+    funnel: [
+      { name: "Visits", weight: 1000 },
+      { name: "Browsed", weight: 620 },
+      { name: "Added", weight: 180 },
+      { name: "Purchased", weight: 36 },
+    ],
+    table: {
+      title: "Regions",
+      columns: [
+        { key: "name", label: "Region", kind: "text" },
+        { key: "sales", label: "Sales", kind: "currency" },
+        { key: "conversion", label: "Conversion", kind: "percent" },
+        { key: "stockouts", label: "Stockouts", kind: "number" },
+        { key: "status", label: "Status", kind: "status" },
+      ],
+      rows: ["North", "Central", "South", "Coast", "Outlet", "Site"],
+    },
+    timeline: [
+      { label: "Range locked", daysAgo: 18 },
+      { label: "Promotion started", daysAgo: 7 },
+      { label: "Stock check", daysAgo: 2 },
+      { label: "This review", daysAgo: 0 },
+    ],
+  },
+  {
+    id: "supply",
+    group: "work",
+    label: "Supply chain",
+    hint: "Whether orders are filled, on time, and at the expected cost.",
+    layout: "operational",
+    theme: "grove",
+    audience: "team",
+    titles: ["Supply desk", "Fulfillment status", "network briefing"],
+    questions: [
+      { id: "fill", text: "Are we filling what was ordered?", fit: E },
+      { id: "ontime", text: "Are shipments arriving inside the promise?", fit: OUTSIDE.concat(["board"]) },
+      { id: "cost", text: "Is freight cost inside the plan?", fit: MONEY.concat(["team"]) },
+      { id: "back", text: "Where are backorders building?", fit: FLOOR },
+    ],
+    kpis: [
+      kpi({ id: "fill", name: "Fill rate", hint: "Ordered units that shipped complete", unit: "percent", agg: "last", higher: true, base: 96.2, vol: 0.03, swing: 0.04, fit: E }),
+      kpi({ id: "ontime", name: "On-time shipments", hint: "Shipments inside the promise", unit: "percent", agg: "last", higher: true, base: 94.1, vol: 0.04, swing: 0.05, fit: E }),
+      kpi({ id: "cycle", name: "Order cycle", hint: "Median days from order to delivery", unit: "days", agg: "last", higher: false, base: 4.8, vol: 0.12, swing: 0.16, fit: FLOOR.concat(["executives"]) }),
+      kpi({ id: "freight", name: "Freight cost", hint: "Spend to move goods in the period", unit: "currency", agg: "sum", higher: false, base: 640000, fit: MONEY.concat(["team"]) }),
+      kpi({ id: "turns", name: "Inventory turns", hint: "How often stock turns in a year", unit: "ratio", agg: "last", higher: true, base: 6.4, vol: 0.08, swing: 0.1, fit: LEAD.concat(["team"]) }),
+      kpi({ id: "backorders", name: "Backorders", hint: "Orders still short", unit: "number", agg: "last", higher: false, base: 31, vol: 0.25, swing: 0.3, fit: FLOOR }),
+    ],
+    breakdowns: [
+      { id: "lane", title: "Freight by lane", of: "freight", items: ["Domestic ground", "Air", "Ocean", "Last mile"] },
+      { id: "node", title: "Fill rate by node", of: "fill", items: ["East", "Central", "West", "Import"] },
+    ],
+    table: {
+      title: "Lanes",
+      columns: [
+        { key: "name", label: "Lane", kind: "text" },
+        { key: "orders", label: "Orders", kind: "number" },
+        { key: "ontime", label: "On time", kind: "percent" },
+        { key: "cycle", label: "Cycle", kind: "days" },
+        { key: "status", label: "Status", kind: "status" },
+      ],
+      rows: ["Domestic ground", "Air", "Ocean", "Last mile", "Returns", "Transfers"],
+    },
+    timeline: [
+      { label: "Carrier review", daysAgo: 12 },
+      { label: "Peak plan set", daysAgo: 6 },
+      { label: "Lane exception", daysAgo: 2 },
+      { label: "This desk", daysAgo: 0 },
     ],
   },
 ];
@@ -483,6 +713,10 @@ export const STEPS = [
 
 export function purposeById(id) {
   return PURPOSES.find((item) => item.id === id) || null;
+}
+
+export function purposeGroupById(id) {
+  return PURPOSE_GROUPS.find((item) => item.id === id) || null;
 }
 
 export function findById(list, id) {

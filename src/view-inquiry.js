@@ -13,12 +13,13 @@ import {
 } from "./model.js";
 import { editableNumber, esc, formatValue, parseLooseNumber, SYMBOL } from "./format.js";
 import { buildModel, suggestModel } from "./generate.js";
+import { purposeGroupById } from "./catalog.js";
 import { periodMeta } from "./period.js";
 
 const COPY = {
   purpose: {
     title: "What should this dashboard help someone do?",
-    lede: "Every later choice — the measures, the page, the format — starts from this.",
+    lede: "Four decisions. Under each one, pick the page this dashboard should be. The measures and the layout follow from that.",
   },
   audience: {
     title: "Who is it for?",
@@ -61,6 +62,7 @@ const COPY = {
 function icon(id) {
   const paths = {
     executive: "M4 17h16M7 17V9h2.5v8M11 17V6h2.5v11M15.2 17v-5H18V17",
+    briefing: "M6 5h12v14H6zM9 9h6M9 12h6M9 15h4",
     sales: "M4 16.5 9 11l3 3 7.5-8",
     product: "M12 4.5 18.5 8 12 11.5 5.5 8 12 4.5ZM5.5 12 12 15.5 18.5 12M5.5 16 12 19.5 18.5 16",
     operations: "M5 7h14M5 12h14M5 17h9",
@@ -68,6 +70,9 @@ function icon(id) {
     marketing: "M5 12h4l2-5 3 10 2-5h3",
     project: "M5 6.5h6M5 12h14M5 17.5h10M16 6.5l2 2 3-3.5",
     team: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16.5 11.5a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8ZM4.5 18.5c.4-2.2 2-3.5 3.5-3.5s3.1 1.3 3.5 3.5M13 18.5c.3-1.6 1.4-2.7 2.8-2.7 1.2 0 2.2.8 2.7 2.2",
+    success: "M12 18s-6-3.6-6-7.2A3.2 3.2 0 0 1 12 8a3.2 3.2 0 0 1 6 2.8C18 14.4 12 18 12 18",
+    retail: "M4 10 12 5l8 5M6 10v8h12v-8",
+    supply: "M4 8h10v8H4zM14 11h4l2 2.5V16h-6M7.2 16.8a1.1 1.1 0 1 0 .1 0M16.2 16.8a1.1 1.1 0 1 0 .1 0",
   };
   return `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id] || paths.executive}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 }
@@ -95,8 +100,8 @@ function grid(items, columns = "") {
   return `<div class="choices ${columns}">${items.join("")}</div>`;
 }
 
-function group(title, help, body) {
-  return `<section class="group"><h2>${esc(title)}</h2>${help ? `<p class="help">${esc(help)}</p>` : ""}<div class="group-body">${body}</div></section>`;
+function group(title, help, body, className = "") {
+  return `<section class="group${className ? ` ${className}` : ""}"><h2>${esc(title)}</h2>${help ? `<p class="help">${esc(help)}</p>` : ""}<div class="group-body">${body}</div></section>`;
 }
 
 function singleGrid(list, field, answers, { mediaFor, stack = false, columns = "" } = {}) {
@@ -116,7 +121,7 @@ function singleGrid(list, field, answers, { mediaFor, stack = false, columns = "
 }
 
 export function renderInquiry(state) {
-  const { STEPS, PURPOSES, AUDIENCES, PERIODS, COMPARISONS, LAYOUTS, THEMES, DENSITIES, CHARTS, WIDTHS, CURRENCIES, NOTATIONS, SECTIONS } = lookupBundle();
+  const { STEPS, PURPOSE_GROUPS, PURPOSES, AUDIENCES, PERIODS, COMPARISONS, LAYOUTS, THEMES, DENSITIES, CHARTS, WIDTHS, CURRENCIES, NOTATIONS, SECTIONS } = lookupBundle();
   const step = STEPS[state.step];
   const answers = state.answers;
   const copy = COPY[step.id];
@@ -156,7 +161,7 @@ export function renderInquiry(state) {
         <p class="kicker">${index} / ${total} · ${esc(step.label)}</p>
         <h1>${esc(copy.title)}</h1>
         <p class="lede">${esc(copy.lede)}</p>
-        <div class="step-body">${renderStep(step.id, answers, { PURPOSES, AUDIENCES, PERIODS, COMPARISONS, LAYOUTS, THEMES, DENSITIES, CHARTS, WIDTHS, CURRENCIES, NOTATIONS, SECTIONS })}</div>
+        <div class="step-body">${renderStep(step.id, answers, { PURPOSE_GROUPS, PURPOSES, AUDIENCES, PERIODS, COMPARISONS, LAYOUTS, THEMES, DENSITIES, CHARTS, WIDTHS, CURRENCIES, NOTATIONS, SECTIONS })}</div>
       </div>
       <footer class="footer">
         <button type="button" class="btn ghost" data-action="back" ${state.step === 0 ? "disabled" : ""}>Back</button>
@@ -168,6 +173,30 @@ export function renderInquiry(state) {
       </footer>
     </div>
   </div>`;
+}
+
+function renderPurposes(groups, purposes, answers) {
+  return (groups || []).map((kind) => {
+    const cards = purposes.filter((item) => item.group === kind.id).map((item) => choice({
+      label: item.label,
+      hint: item.hint,
+      pressed: answers.purpose === item.id,
+      suggested: false,
+      action: "choose",
+      field: "purpose",
+      value: item.id,
+      media: icon(item.id),
+    }));
+    if (!cards.length) return "";
+    return group(kind.label, kind.note, grid(cards), "category");
+  }).join("");
+}
+
+function purposeLine(answers) {
+  const purpose = purposeOf(answers);
+  if (!purpose) return "—";
+  const kind = purposeGroupById(purpose.group);
+  return kind ? `${kind.label} · ${purpose.label}` : purpose.label;
 }
 
 function footerNote(step, answers, valid) {
@@ -183,16 +212,7 @@ function footerNote(step, answers, valid) {
 function renderStep(id, answers, lists) {
   switch (id) {
     case "purpose":
-      return grid(lists.PURPOSES.map((item) => choice({
-        label: item.label,
-        hint: item.hint,
-        pressed: answers.purpose === item.id,
-        suggested: false,
-        action: "choose",
-        field: "purpose",
-        value: item.id,
-        media: icon(item.id),
-      })));
+      return renderPurposes(lists.PURPOSE_GROUPS, lists.PURPOSES, answers);
     case "audience":
       return singleGrid(lists.AUDIENCES, "audience", answers);
     case "identity":
@@ -374,7 +394,7 @@ function reviewStep(answers) {
   const pinned = Object.keys(answers.pins || {}).filter((id) => answers.metrics.includes(id)).length;
   const period = answers.period ? periodMeta(answers.period).label : "—";
   const rows = [
-    ["Purpose", purposeOf(answers)?.label || "—", "purpose"],
+    ["Purpose", purposeLine(answers), "purpose"],
     ["Audience", lookupLabel(answers.audience, "AUDIENCES"), "audience"],
     ["Name", answers.title || "—", "identity"],
     ["Owner", answers.organization.trim() || "Unnamed", "identity"],
